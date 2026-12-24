@@ -1,5 +1,7 @@
 # ORBIT 재개 지점
 
+2026-12-24 12:44 KST · 기준 14a6b38. 추천안 일괄 승인. [사전 고정](records/orbit-01/references.md). P3 npm 잠금·Vite·Edge 확인. P4 방향 01, 30분·수정 2회, 로컬 도구 2종. 다음은 고정 시작본으로 P5 무작위 순차 제작. 독립 검수 NOT_RUN. 아래는 이력.
+
 2026-12-24 KST · 5e443ee64f6d70ab3cc1c21a0d173be6b7c130f4 기준 [Windows 검증 및 최신 판정](records/orbit-01/windows.md). 장면 기준 대조, 정적 Edge PC·모바일 검증, 자체 검사 6+16 통과. 디자인 160과 기술 40 분리, 기술 결함은 보존·수정·재검수. P2 부분 확인. P3 설치 승인 대기 후 프로젝트 잠금·Vite·Edge 재검증. P4 [방향 3종](records/orbit-01/concepts.html)·예산·도구 미확정. P5 0/5, 독립 검수 NOT_RUN. 아래는 이전 기록이다.
 
 ## 이전 인계
