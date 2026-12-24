@@ -1,0 +1,20 @@
+{
+  "scenario": "orbit-01",
+  "agents": {
+    "total": 12,
+    "running": 8,
+    "waiting": 2,
+    "error": 1,
+    "stopped": 1
+  },
+  "daily": {
+    "completed": 12847,
+    "successRatePercent": 98.7
+  },
+  "monthly": {
+    "currency": "USD",
+    "cost": 4286.52,
+    "budget": 6000
+  },
+  "pendingApprovals": 7
+}
