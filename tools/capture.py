@@ -39,7 +39,10 @@ def copy_build(source,dest):
             to.write_text(s,encoding='utf-8',newline='\n')
         else:shutil.copyfile(p,to)
 
-def capture(source,dest):
+SCENES={'P01-P03-P05':[('/overview','P01'),('/runs/R-204','P03'),('/approvals','P05')],
+        'P04':[('/costs','P04')],'P06':[('/incidents/INC-24','P06')]}
+def capture(source,dest,page='P01-P03-P05'):
+    routes=SCENES[page]
     copy_build(source,dest/'app')
     report={'errors':[],'frames':{}}
     with local(dest) as url,sync_playwright() as pw:
@@ -57,12 +60,12 @@ def capture(source,dest):
             p.on('pageerror',lambda e:errors.append(str(e)[:180]))
             p.on('console',lambda m:errors.append(m.text[:180]) if m.type=='error' else None)
             p.on('response',lambda r:errors.append('HTTP '+str(r.status)) if r.status>=400 else None)
-            p.goto(url+'app/index.html',wait_until='load')
+            p.goto(url+'app/index.html#'+routes[0][0],wait_until='load')
             assert p.evaluate('!!window.orbit'),errors
             p.evaluate('orbit.reset()')
             for theme in ('light','dark'):
                 if p.evaluate('orbit.read().theme')!=theme:p.evaluate('orbit.toggle()')
-                for route,name in [('/overview','P01'),('/runs/R-204','P03'),('/approvals','P05')]:
+                for route,name in routes:
                     p.evaluate('path=>{orbit.navigate(path);window.scrollTo(0,0)}',route)
                     p.evaluate("async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}")
                     p.wait_for_timeout(1250)
@@ -78,16 +81,16 @@ def capture(source,dest):
             ctx.close()
             if video:video.path().rename(dest/'tour.webm')
         browser.close()
-    shutil.copyfile(dest/'1440-light-P01.png',dest/'cover.png')
+    shutil.copyfile(dest/('1440-light-'+routes[0][1]+'.png'),dest/'cover.png')
     report['hashes']={p.relative_to(dest).as_posix():digest(p) for p in dest.rglob('*') if p.is_file()}
     report['overflow']=[k for k,v in report['frames'].items() if v['width']>int(k.split('-')[0])]
     return report
 
 if __name__=='__main__':
-    src,out,log=map(Path,sys.argv[1:])
+    src,out,log=map(Path,sys.argv[1:4])
     assert not log.exists() and not out.exists()
     for folder in [out,log]:
         assert not any((p/'.git').exists() for p in folder.resolve().parents)
-    data=capture(src,out)
+    data=capture(src,out,*sys.argv[4:])
     log.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
     print(data['version'],len(data['frames']),data['overflow'],data['errors'][:3])

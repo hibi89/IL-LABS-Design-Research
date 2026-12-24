@@ -17,8 +17,9 @@ function show(id,video=false){
  dialog.showModal()
 }
 dialog.onclose=()=>{$('dialog div').replaceChildren()}
-function gallery(id,w=1440,theme='light',page='P01'){
- const controls=[[[1440,'PC'],[390,'모바일']], [['light','밝게'],['dark','어둡게']], [['P01','대시보드'],['P03','작업 흐름'],['P05','승인 센터']]]
+const finalTitles={P04:'비용 분석',P06:'장애와 복구'}
+function gallery(id,w=1440,theme='light',page=state.page.split('-')[0]){
+ const controls=[[[1440,'PC'],[390,'모바일']], [['light','밝게'],['dark','어둡게']], finalTitles[state.page]?[[state.page,finalTitles[state.page]]]:[['P01','대시보드'],['P03','작업 흐름'],['P05','승인 센터']]]
  const choice=[w,theme,page]
  const buttons=controls.map((group,i)=>group.map(([key,text])=>{
    const next=[...choice];next[i]=key
@@ -29,7 +30,7 @@ function gallery(id,w=1440,theme='light',page='P01'){
  if(!dialog.open)dialog.showModal()
 }
 function card(id,action,t,video=false,sel=false){
- return '<article class="'+(sel?'selected':'')+'"><img alt="시안 '+label(id)+' 확대" onclick="'+call('show',id)+'" src="'+media(id)+'cover.png">'+button('확대',call('show',id))+(video?button('12개 화면',call('gallery',id))+button('동작 영상',"show('"+id+"',true)"):'')+button(t,call(action,id),sel?'':'primary')+'</article>'
+ return '<article class="'+(sel?'selected':'')+'"><img alt="시안 '+label(id)+' 확대" onclick="'+call('show',id)+'" src="'+media(id)+'cover.png">'+button('확대',call('show',id))+(video?button(finalTitles[state.page]?'4개 화면':'12개 화면',call('gallery',id))+button('동작 영상',"show('"+id+"',true)"):'')+button(t,call(action,id),sel?'':'primary')+'</article>'
 }
 async function store(lock=false){
  if(busy)return
@@ -98,7 +99,7 @@ function startTask(){
   started=performance.now()
   $('.actions').innerHTML=button('시간 멈추기','stopTask()','primary')+'<small>완료하거나 포기하면 누르세요.</small>'
  }
- frame.src=media(t.id)+'app/index.html'
+ frame.src=media(t.id)+'app/index.html'+({P04:'#/costs',P06:'#/incidents/INC-24'}[state.page]||'')
  const wrapper=document.createElement('div')
  wrapper.append(frame)
  $('.stage').replaceChildren(wrapper)
@@ -114,5 +115,5 @@ function finishTask(success){
  Object.assign(f.tasks.find(x=>x.success===null),{success,seconds:Math.round((stopped-started)/10)/100,misclicks:input.valueAsNumber})
  store()
 }
-fetch('/state').then(r=>r.json()).then(x=>{state=x;f=x.form;prev=structuredClone(f);render()}).catch(()=>$('#warning').textContent='심사 파일을 불러오지 못했습니다.')
+fetch('/state').then(r=>r.json()).then(x=>{state=x;if(finalTitles[x.page])$('header b').textContent='ORBIT · '+finalTitles[x.page];f=x.form;prev=structuredClone(f);render()}).catch(()=>$('#warning').textContent='심사 파일을 불러오지 못했습니다.')
 </script></html>
