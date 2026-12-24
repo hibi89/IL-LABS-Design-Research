@@ -19,6 +19,8 @@ def exercise(browser,mode):
             (d/"app").mkdir(parents=True)
             (d/"app"/"index.html").write_text("<title>Fixture</title>ready")
             (d/"cover.png").write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+            for key in ['1440-light-P01','390-light-P01','390-dark-P01','390-dark-P05']:
+                (d/(key+'.png')).write_bytes((d/'cover.png').read_bytes())
         srv=serve(private,media,page,0)
         threading.Thread(target=srv.serve_forever,daemon=True).start()
         p=browser.new_page()
@@ -40,9 +42,17 @@ def exercise(browser,mode):
                 if n==0:
                     p.reload()
                     p.locator("article.selected").wait_for()
+            p.get_by_text("12개 화면").first.click()
+            p.locator("dialog").get_by_text("모바일").click()
+            p.locator("dialog").get_by_text("어둡게").click()
+            p.locator("dialog").get_by_text("승인 센터").click()
+            assert p.locator("dialog img").get_attribute("src").endswith("390-dark-P05.png")
+            p.locator("dialog").get_by_text("닫기").click()
             for _ in base["pairs"]:choose("footer button")
-            for _ in base["tasks"]:
+            for task in base["tasks"]:
                 p.locator(".actions button").first.click()
+                p.get_by_text("시간 멈추기").wait_for()
+                assert p.frames[-1].evaluate("innerWidth")== (390 if task["device"]=="mobile" else 1440)
                 p.get_by_text("시간 멈추기").click()
                 p.locator("input").fill("0")
                 choose(".actions .primary")

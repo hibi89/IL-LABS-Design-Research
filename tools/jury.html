@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORBIT · 디자인 심사</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#1a2331;background:#eef1f5;font:15px/1.55 "Malgun Gothic",sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:15px 4vw;background:#101e33;color:white}header b{letter-spacing:.13em}main{padding:2vh 3vw}h1{font-size:clamp(21px,2.2vw,34px);letter-spacing:-.05em;margin:0}p{color:#536276;margin:.4em 0 1em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(415px,100%),1fr));gap:16px}.pair{grid-template-columns:1fr 1fr}article{padding:10px;background:white;border:1px solid #dce2ee;border-radius:14px;text-align:center}button,input{font:inherit;padding:10px 16px;border:1px solid #b8c6d7;border-radius:9px;background:white;color:#162238;margin:4px;cursor:pointer}button:hover{background:#dbe8fc}button.primary{background:#2157c6;color:white;border-color:transparent;font-weight:bold}button:focus-visible,input:focus-visible{outline:3px solid #ec9720}button:disabled{cursor:wait;opacity:.6}img,video{width:100%;display:block;border-radius:6px;margin:0 auto 8px}img{cursor:zoom-in}dialog{width:98vw;max-width:98vw;max-height:98vh;border:none;border-radius:15px;padding:12px}dialog::backdrop{background:#0e162ede}dialog img{max-height:82vh;object-fit:contain;cursor:zoom-out}dialog video{max-height:78vh}footer{position:sticky;bottom:0;text-align:center;padding:8px;background:#eef1f5f5}.stage{overflow:auto;background:#dbe1e9;max-height:73vh;border-radius:12px;margin:auto}iframe{display:block;border:0;background:white;margin:auto}input{width:85px}.actions{text-align:center;padding:6px}small{color:#62728a}.selected{border:2px solid #2157c6}#warning{background:#fff3d4;text-align:center}#warning:empty{display:none}@media(max-width:850px){.pair{grid-template-columns:1fr}.stage{max-height:65vh}header{font-size:12px}main{padding:8px}button{padding:8px}}
+*{box-sizing:border-box}body{margin:0;color:#1a2331;background:#eef1f5;font:15px/1.55 "Malgun Gothic",sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:15px 4vw;background:#101e33;color:white}header b{letter-spacing:.13em}main{padding:2vh 3vw}h1{font-size:clamp(21px,2.2vw,34px);letter-spacing:-.05em;margin:0}p{color:#536276;margin:.4em 0 1em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(415px,100%),1fr));gap:16px}.pair{grid-template-columns:1fr 1fr}article{padding:10px;background:white;border:1px solid #dce2ee;border-radius:14px;text-align:center}button,input{font:inherit;padding:10px 16px;border:1px solid #b8c6d7;border-radius:9px;background:white;color:#162238;margin:4px;cursor:pointer}button:hover{background:#dbe8fc}button.primary{background:#2157c6;color:white;border-color:transparent;font-weight:bold}button:focus-visible,input:focus-visible{outline:3px solid #ec9720}button:disabled{cursor:wait;opacity:.6}img,video{width:100%;display:block;border-radius:6px;margin:0 auto 8px}img{cursor:zoom-in}dialog{width:98vw;max-width:98vw;max-height:98vh;border:none;border-radius:15px;padding:12px}dialog::backdrop{background:#0e162ede}dialog img{max-height:82vh;object-fit:contain;cursor:zoom-out}dialog video{max-height:78vh}footer{position:sticky;bottom:0;text-align:center;padding:8px;background:#eef1f5f5}.stage{overflow:auto;background:#dbe1e9;max-height:73vh;border-radius:12px;margin:auto}iframe{display:block;border:0;background:white;margin:auto}input{width:85px}.actions{text-align:center;padding:6px}small{color:#62728a}.selected{border:2px solid #2157c6}#warning{background:#fff3d4;text-align:center}#warning:empty{display:none}@media(max-width:850px){.pair{grid-template-columns:1fr}.stage{max-height:72vh}header{font-size:12px}main{padding:8px}button{padding:8px}}
 </style>
 <header><b>◉ ORBIT</b><span id="step"></span><span id="save">로컬 저장</span></header>
 <div id="warning" role="alert"></div><main></main><dialog><button onclick="this.parentNode.close()">닫기</button><div></div></dialog>
@@ -17,8 +17,19 @@ function show(id,video=false){
  dialog.showModal()
 }
 dialog.onclose=()=>{$('dialog div').replaceChildren()}
+function gallery(id,w=1440,theme='light',page='P01'){
+ const controls=[[[1440,'PC'],[390,'모바일']], [['light','밝게'],['dark','어둡게']], [['P01','대시보드'],['P03','작업 흐름'],['P05','승인 센터']]]
+ const choice=[w,theme,page]
+ const buttons=controls.map((group,i)=>group.map(([key,text])=>{
+   const next=[...choice];next[i]=key
+   return button(text,"gallery('"+id+"',"+next[0]+",'"+next[1]+"','"+next[2]+"')",choice[i]===key?'primary':'')
+ }).join('')).join('　')
+ const path=media(id)+w+'-'+theme+'-'+page+'.png'
+ $('dialog div').innerHTML='<div class="actions">시안 '+label(id)+'　'+buttons+'</div><img alt="시안 '+label(id)+'" src="'+path+'" onclick="dialog.close()">'
+ if(!dialog.open)dialog.showModal()
+}
 function card(id,action,t,video=false,sel=false){
- return '<article class="'+(sel?'selected':'')+'"><img alt="시안 '+label(id)+' 확대" onclick="'+call('show',id)+'" src="'+media(id)+'cover.png">'+button('확대',call('show',id))+(video?button('동작 영상',"show('"+id+"',true)"):'')+button(t,call(action,id),sel?'':'primary')+'</article>'
+ return '<article class="'+(sel?'selected':'')+'"><img alt="시안 '+label(id)+' 확대" onclick="'+call('show',id)+'" src="'+media(id)+'cover.png">'+button('확대',call('show',id))+(video?button('12개 화면',call('gallery',id))+button('동작 영상',"show('"+id+"',true)"):'')+button(t,call(action,id),sel?'':'primary')+'</article>'
 }
 async function store(lock=false){
  if(busy)return
@@ -56,7 +67,7 @@ function render(){
  }else if(task>=0){
   const t=f.tasks[task],mobile=t.device==='mobile'
   $('#step').textContent='3 / 4　실사용 '+(task+1)+' / '+f.tasks.length
-  main.innerHTML='<h1>'+label(t.id)+' · '+(mobile?'모바일':'PC')+'</h1><p id="prompt"></p><div class="actions">'+button('과제 시작','startTask()','primary')+'<p>화면을 불러온 뒤부터 시간을 잽니다. 완료하거나 포기하면 시간을 멈춰 주세요.</p></div><div class="stage"></div>'
+  main.innerHTML='<h1>'+label(t.id)+' · '+(mobile?'모바일':'PC')+'</h1><p id="prompt"></p><div class="actions">'+button('과제 시작','startTask()','primary')+'<p>PC 브라우저에서 진행하세요. 화면은 고정된 크기로 불러온 뒤 창에 맞춰 표시합니다. 로드 직후부터 시간을 잽니다. 완료하거나 포기하면 시간을 멈춰 주세요.</p></div><div class="stage"></div>'
   $('#prompt').textContent=state.prompts[t.task]
  }else{
   $('#step').textContent='4 / 4　구매 의향'
@@ -65,17 +76,32 @@ function render(){
  window.scrollTo(0,0)
 }
 function lockForm(){if(confirm('확정 후에는 변경할 수 없습니다. 저장할까요?'))store(true)}
+function fitTask(){
+ const frame=$('iframe')
+ if(!frame)return
+ const width=Number(frame.width),height=Number(frame.height)
+ const z=Math.min(1,($('.stage').clientWidth-1)/width,Math.max(390,window.innerHeight-208)/height)
+ frame.style.transformOrigin='0 0'
+ frame.style.transform='scale('+z+')'
+ frame.style.position='absolute'
+ frame.style.left='0'
+ frame.parentElement.style.cssText='position:relative;margin:auto;overflow:hidden;width:'+Math.ceil(width*z)+'px;height:'+Math.ceil(height*z)+'px'
+}
+window.addEventListener('resize',fitTask)
 function startTask(){
  const t=f.tasks.find(x=>x.success===null),mobile=t.device==='mobile'
  const frame=document.createElement('iframe')
  frame.title='ORBIT 실사용';frame.width=mobile?390:1440;frame.height=mobile?844:900
  $('.actions').textContent='준비 중…'
  frame.onload=()=>{
+  fitTask()
   started=performance.now()
   $('.actions').innerHTML=button('시간 멈추기','stopTask()','primary')+'<small>완료하거나 포기하면 누르세요.</small>'
  }
  frame.src=media(t.id)+'app/index.html'
- $('.stage').replaceChildren(frame)
+ const wrapper=document.createElement('div')
+ wrapper.append(frame)
+ $('.stage').replaceChildren(wrapper)
 }
 function stopTask(){
  stopped=performance.now()
