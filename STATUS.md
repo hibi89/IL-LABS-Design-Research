@@ -4,7 +4,9 @@
 - P1 [자체 기준](records/orbit-01/own-loop.md) 원문 확인. 로컬 적용판 대조 대기.
 - P2 [후보 5종](records/orbit-01/tools.md) 소스와 라이선스 대조. 고정 SHA의 스크립트·스킬·패키지·캡처 모듈 추가 확인. 공통 도구 구성 미확정. 설치·격리 실증 미실행. 각 안 4회 등장 및 과제별 1회 검산 PASS.
 - 다음은 [P3 인계](records/orbit-01/P3.md). 전달 및 실행 NOT_RUN. P4~10 미실행. 제작 0/5. MODEL_UNVERIFIED, UNMEASURED, UNASSESSED.
-- 공개 전환 요청 있음. 기록 시점 private. 전환 여부는 GitHub 메타데이터에서 별도 확인한다. 배포·병합 없음.
+- GitHub public 확인. Codex 전담 전환 및 독립 검수 절차 문서 반영. 로컬 실행 지시 전달 여부는 미확인. 배포·병합 없음.
+
+운영 변경 기준 c044a7dffd991da685bcc9e48db30a8f18a65218. [총괄 세션 시작](START_HERE.md) · [검수 분리](docs/CODEX.md)
 
 ## 최초 상태 · 2026-12-24 KST
 

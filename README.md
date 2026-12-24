@@ -1,8 +1,8 @@
 # IL LABS · ORBIT Design Experiment V1.0
 
-2026-12-24 KST · 비공개 연구 기록 · 설계 저장 완료 / 실험 미시작
+2026-12-24 KST · 공개 연구 기록 · Codex 전담 · 제작 전
 
-**[새 웹 GPT 방 최초 명령문](START_HERE.md)** 의 코드 블록 하나를 복사한다. 진행 위치는 [STATUS](STATUS.md)에서 확인한다.
+**[Codex 총괄 시작 명령문](START_HERE.md)** 의 코드 블록 하나를 복사한다. 진행 위치는 [STATUS](STATUS.md)에서 확인한다.
 
 **[ORBIT 전체 제품 상세설계](product/ORBIT.md) · [운영 데이터와 API](product/OPERATIONS.md)**
 
