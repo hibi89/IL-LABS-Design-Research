@@ -2,7 +2,7 @@
 기준 main 5b819b63aaeb89a42514f3a6e3f48b1d1404a348 · research/orbit-v1 · orbit-01
 - P0 [범위 검산](records/orbit-01/scope.md) 완료. 시간 및 수정 예산 미결.
 - P1 [자체 기준](records/orbit-01/own-loop.md) 원문 확인. 로컬 적용판 대조 대기.
-- P2 [후보 5종](records/orbit-01/tools.md) 소스와 라이선스 대조. 설치·격리 실증 미실행.
+- P2 [후보 5종](records/orbit-01/tools.md) 소스와 라이선스 대조. 고정 SHA의 스크립트·스킬·패키지·캡처 모듈 추가 확인. 공통 도구 구성 미확정. 설치·격리 실증 미실행. 각 안 4회 등장 및 과제별 1회 검산 PASS.
 - 다음은 [P3 인계](records/orbit-01/P3.md). 전달 및 실행 NOT_RUN. P4~10 미실행. 제작 0/5. MODEL_UNVERIFIED, UNMEASURED, UNASSESSED.
 - 공개 전환 요청 있음. 기록 시점 private. 전환 여부는 GitHub 메타데이터에서 별도 확인한다. 배포·병합 없음.
 
