@@ -103,3 +103,22 @@ test('five alternative task sets keep totals, graph, and unique answers',()=>{
   }
  }
 })
+import {summarize,contrasts} from './summary.mjs'
+test('design, preference, technical and combined effects stay separate',()=>{
+ const {key,sheets}=prepare('heat')
+ const plan=Object.values(sheets)[0],f=fill(plan)
+ const [a,b]=f.user.presentation
+ f.tech.scores.find(x=>x.id===a).score=0
+ f.tech.checks.find(x=>x.id===a).passed=false
+ for(const x of f.visual.scores)if(x.id!==a)x.score=x.max-1
+ for(const t of f.user.tasks)if(t.device==='mobile'&&t.id===b)t.success=false
+ const r=summarize(plan,f)
+ assert.deepEqual(r.designLeaders,[a])
+ assert(r.repairs.includes(a)&&r.repairs.includes(b))
+ assert.equal(r.designOrder.find(x=>x.id===b).devices.mobile.medianSuccessfulSeconds,null)
+ assert.equal(r.preferenceLeaders.length,5)
+ assert.equal(r.close,false)
+ assert.equal(Object.keys(contrasts(r,key)).length,6)
+ assert.deepEqual(contrasts({designOrder:[100,120,110,140,151].map((design,i)=>({id:i,design}))},['A','B','C','D','E']),
+   {externalAlone:10,externalWithLoop:20,loopAlone:20,loopWithExternal:30,interaction:10,referenceAndReviewTogether:11})
+})
