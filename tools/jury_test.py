@@ -53,7 +53,15 @@ def exercise_page(browser,mode,private,media,plan,page):
         assert p.locator("dialog img").get_attribute("src").endswith("390-dark-"+page.split("-")[-1]+".png")
         p.locator("dialog").get_by_text("닫기").click()
         for _ in base["pairs"]:choose("footer button")
-        for task in base["tasks"]:
+        for index,task in enumerate(base["tasks"]):
+            if mode=="heat" and index==13:
+                choose(".actions-short button")
+                p.reload()
+                p.get_by_text("과제 이어하기").wait_for()
+                choose("button[onclick='resumeTasks()']")
+                assert "14 / 40" in p.locator("#step").inner_text()
+                choose(".actions-short button")
+                break
             p.locator(".actions button").first.click()
             p.get_by_text("시간 멈추기").wait_for()
             assert p.frames[-1].evaluate("innerWidth")== (390 if task["device"]=="mobile" else 1440)
@@ -66,6 +74,10 @@ def exercise_page(browser,mode,private,media,plan,page):
         p.reload()
         p.locator("h1").filter(has_text="확정했습니다").wait_for()
         assert json.loads((private/(page+".locked.json")).read_text(encoding="utf-8"))["purchase"]=="none"
+        if mode=="heat":
+            rows=json.loads((private/(page+".locked.json")).read_text(encoding="utf-8"))["tasks"]
+            assert all(t["success"] is True for t in rows[:13])
+            assert all(t["success"]=="skipped" and t["seconds"] is None and t["misclicks"] is None for t in rows[13:])
         def run_grade():
             return subprocess.run(["node",str(Path(__file__).with_name("orbit.mjs")),"grade",str(private)],capture_output=True)
         assert run_grade().returncode!=0

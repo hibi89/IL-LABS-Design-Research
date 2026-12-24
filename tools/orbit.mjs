@@ -53,24 +53,33 @@ export function prepare(mode){
  return {key:Object.fromEntries(ids.map((id,i)=>[id,arms[i]])),sheets}
 }
 const nonempty=s=>typeof s==='string'&&s.trim().length>0
-export function grade(plan,{tech,visual,user}){
+export function grade(plan,{tech,visual,user},{delegated=false}={}){
  const ids=plan.user.presentation
  assert.deepEqual(user.presentation,ids)
- assert(Array.isArray(user.firstImpression),'ranking required')
+ assert((delegated&&user.firstImpression===null)||Array.isArray(user.firstImpression),'ranking required')
  assert(nonempty(tech.reviewer)&&nonempty(visual.reviewer)&&tech.reviewer.trim()!==visual.reviewer.trim(),'separate reviewers required')
  const {pairs,tasks,purchase,firstImpression}=user
- assert.deepEqual([...firstImpression].sort(),[...ids].sort())
- assert([...ids,'none'].includes(purchase),'purchase incomplete')
+ if(firstImpression!==null)assert.deepEqual([...firstImpression].sort(),[...ids].sort())
+ assert((delegated&&purchase===null)||[...ids,'none'].includes(purchase),'purchase incomplete')
  assert.equal(pairs.length,plan.user.pairs.length)
  assert.equal(tasks.length,plan.user.tasks.length)
- const result=Object.fromEntries(ids.map(id=>[id,{design:0,technical:0,points:0,votes:0,core:true,seconds:0,misclicks:0}]))
+ const result=Object.fromEntries(ids.map(id=>[id,{design:0,technical:0,points:0,votes:0,core:true,skipped:0,seconds:0,misclicks:0}]))
  pairs.forEach(({left,right,vote},i)=>{
   assert.deepEqual({left,right,vote:null},plan.user.pairs[i])
+  if(delegated&&vote===null)return
   assert([left,right,'tie'].includes(vote),'vote incomplete')
   for(const id of [left,right])result[id].votes+=vote==='tie'?0.5:Number(vote===id)
  })
+ let skipping=false
  tasks.forEach(({success,seconds,misclicks,...task},i)=>{
   assert.deepEqual({...task,success:null,seconds:null,misclicks:null},plan.user.tasks[i])
+  if(success==='skipped'||(delegated&&success===null)){
+   assert(seconds===null&&misclicks===null)
+   skipping=true
+   result[task.id].skipped++
+   return
+  }
+  assert(!skipping)
   assert(typeof success==='boolean'&&Number.isFinite(seconds)&&seconds>=0&&Number.isSafeInteger(misclicks)&&misclicks>=0,'task incomplete')
   const r=result[task.id];r.core&&=success;r.seconds+=seconds;r.misclicks+=misclicks
  })
@@ -88,8 +97,13 @@ export function grade(plan,{tech,visual,user}){
   assert.equal(id,plan.tech.checks[i].id)
   assert(typeof passed==='boolean' && nonempty(evidence),'technical check required')
   const r=result[id]
+  if(!pairs.some(p=>p.vote!==null&&[p.left,p.right].includes(id)))r.votes=null
   r.technicalPass=passed
-  r.next=passed && r.core?'REVIEW':'FIX_AND_RETEST'
+  if(r.skipped){
+   if(r.core)r.core=null
+   if(r.skipped===tasks.filter(t=>t.id===id).length)r.seconds=r.misclicks=null
+  }
+  r.next=!passed||r.core===false?'FIX_AND_RETEST':r.skipped?'PARTIAL_USER_TEST':'REVIEW'
  })
  return {result,firstImpression,purchase}
 }

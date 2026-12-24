@@ -14,8 +14,9 @@ export function summarize(plan,forms){
   const devices={}
   for(const device of ['desktop','mobile']){
    const tasks=forms.user.tasks.filter(t=>t.id===id&&t.device===device)
-   const completed=tasks.filter(t=>t.success)
-   devices[device]={completed:completed.length,total:tasks.length,medianSuccessfulSeconds:median(completed.map(t=>t.seconds)),misclicks:tasks.reduce((n,t)=>n+t.misclicks,0)}
+   const attempted=tasks.filter(t=>typeof t.success==='boolean')
+   const completed=attempted.filter(t=>t.success)
+   devices[device]={completed:completed.length,total:tasks.length,attempted:attempted.length,skipped:tasks.length-attempted.length,medianSuccessfulSeconds:median(completed.map(t=>t.seconds)),misclicks:attempted.length?attempted.reduce((n,t)=>n+t.misclicks,0):null}
   }
   return {id,design:x.design,technical:x.technical,followUp:x.next,first:firstImpression.indexOf(id)+1,votes:x.votes,purchased:purchase===id,devices}
  })

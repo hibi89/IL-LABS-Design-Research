@@ -53,6 +53,16 @@ function rank(id){
  store()
 }
 function vote(id){f.pairs.find(p=>p.vote===null).vote=id;store()}
+function skipRemaining(){
+ if(busy)return
+ for(const t of f.tasks)if(t.success===null)t.success='skipped'
+ store()
+}
+function resumeTasks(){
+ for(const t of f.tasks)if(t.success==='skipped')t.success=null
+ f.purchase=null
+ store()
+}
 function purchase(id){f.purchase=id;store()}
 function render(){
  if(state.locked){$('#step').textContent='완료';main.innerHTML='<h1>심사 결과를 확정했습니다.</h1><p>이제 이 창을 닫아도 됩니다. 선택 내용은 이 PC에 보관됩니다.</p>';return}
@@ -70,9 +80,10 @@ function render(){
   $('#step').textContent='3 / 4　실사용 '+(task+1)+' / '+f.tasks.length
   main.innerHTML='<h1>'+label(t.id)+' · '+(mobile?'모바일':'PC')+'</h1><p id="prompt"></p><div class="actions">'+button('과제 시작','startTask()','primary')+'<p>PC 브라우저에서 진행하세요. 화면은 고정된 크기로 불러온 뒤 창에 맞춰 표시합니다. 로드 직후부터 시간을 잽니다. 완료하거나 포기하면 시간을 멈춰 주세요.</p></div><div class="stage"></div>'
   $('#prompt').textContent=state.prompts[t.task]
+  $('.actions').insertAdjacentHTML('beforebegin','<div class="actions-short">'+button('남은 과제 건너뛰고 마지막 선택으로','skipRemaining()','primary')+'<small>지금까지의 답변은 저장됩니다. 건너뛴 과제는 점수에 영향을 주지 않습니다.</small></div>')
  }else{
   $('#step').textContent='4 / 4　구매 의향'
-  main.innerHTML='<h1>실제로 구매한다면 어떤 시안을 고르시겠어요?</h1><p>구매하지 않는 선택도 가능합니다.</p><div class="grid">'+ids.map(id=>card(id,'purchase',label(id)+(id===f.purchase?' 선택됨':' 선택'),true,id===f.purchase)).join('')+'</div><footer>'+button(f.purchase==='none'?'구매 안 함 선택됨':'구매 안 함',call('purchase','none'))+(f.purchase?button('심사 결과 확정','lockForm()','primary'):'')+'</footer>'
+  main.innerHTML='<h1>실제로 구매한다면 어떤 시안을 고르시겠어요?</h1><p>구매하지 않는 선택도 가능합니다.</p>'+(f.tasks.some(t=>t.success==='skipped')?'<p>실사용 '+f.tasks.filter(t=>typeof t.success==='boolean').length+'건 저장 · 나머지는 미측정 '+button('과제 이어하기','resumeTasks()')+'</p>':'')+'<div class="grid">'+ids.map(id=>card(id,'purchase',label(id)+(id===f.purchase?' 선택됨':' 선택'),true,id===f.purchase)).join('')+'</div><footer>'+button(f.purchase==='none'?'구매 안 함 선택됨':'구매 안 함',call('purchase','none'))+(f.purchase?button('심사 결과 확정','lockForm()','primary'):'')+'</footer>'
  }
  window.scrollTo(0,0)
 }

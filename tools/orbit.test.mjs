@@ -122,3 +122,13 @@ test('design, preference, technical and combined effects stay separate',()=>{
  assert.deepEqual(contrasts({designOrder:[100,120,110,140,151].map((design,i)=>({id:i,design}))},['A','B','C','D','E']),
    {externalAlone:10,externalWithLoop:20,loopAlone:20,loopWithExternal:30,interaction:10,referenceAndReviewTogether:11})
 })
+test('delegated review does not invent owner preferences or timed outcomes',()=>{
+ const f=fill(s); f.user=structuredClone(s.user)
+ assert.throws(()=>grade(s,f))
+ const a=grade(s,f,{delegated:true})
+ assert.equal(a.purchase,null); assert.equal(a.firstImpression,null)
+ for(const r of Object.values(a.result)){
+  assert.equal(r.design,160);assert.equal(r.technical,40);assert.equal(r.votes,null)
+  assert.equal(r.seconds,null);assert.equal(r.core,null);assert.equal(r.skipped,8)
+ }
+})

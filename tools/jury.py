@@ -18,8 +18,14 @@ def validate(base,form,finish=False):
         need({**b,"vote":None}==a)
         if b["vote"] is None: ready=False
         else: need(ready and b["vote"] in (a["left"],a["right"],"tie"))
+    skipped=False
     for a,b in zip(base["tasks"],form["tasks"],strict=True):
         need({**b,"seconds":None,"success":None,"misclicks":None}==a)
+        if b["success"]=="skipped":
+            need(ready and b["seconds"] is None and b["misclicks"] is None)
+            skipped=True
+            continue
+        need(not skipped)
         if b["success"] is None:
             need(b==a)
             ready=False
