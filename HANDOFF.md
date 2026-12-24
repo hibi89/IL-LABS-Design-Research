@@ -1,5 +1,9 @@
 # ORBIT 재개 지점
 
+2026-12-24 KST · 5e443ee64f6d70ab3cc1c21a0d173be6b7c130f4 기준 [Windows 검증 및 최신 판정](records/orbit-01/windows.md). 장면 기준 대조, 정적 Edge PC·모바일 검증, 자체 검사 6+16 통과. 디자인 160과 기술 40 분리, 기술 결함은 보존·수정·재검수. P2 부분 확인. P3 설치 승인 대기 후 프로젝트 잠금·Vite·Edge 재검증. P4 [방향 3종](records/orbit-01/concepts.html)·예산·도구 미확정. P5 0/5, 독립 검수 NOT_RUN. 아래는 이전 기록이다.
+
+## 이전 인계
+
 2026-12-24 KST · 기준 b15f50516a53fa7facd0688028719119e663cbe0 · 사용자 요청으로 기반만 저장한다. 이후 실행은 Windows 로컬 Codex 전담. Linux Node 24.24.0에서 소스 8개 대조, 정적 빌드, 기존 테스트 6/6 및 채점 도구 테스트 12/12 PASS(자체 검사). 환경 점검은 HOLD(종료 2). Windows·Vite·브라우저 검증 미완료. 시안 0/5, 실평가 NOT_RUN. 예산·참고 시안·도구 구성 미확정.
 
 ## 로컬 Codex 재개
@@ -8,7 +12,7 @@
 2. 현행 로컬 제작 기준, 외부 도구 격리, 의존성 승인 범위를 확인하고 P3 잔여 검증부터 이어간다. 사용자 선택과 독립 심사를 대행하지 않는다.
 3. 실제 심사 때만 총괄이 `node tools/orbit.mjs init <Git밖의새폴더> heat` 실행. 부모 폴더는 미리 존재해야 한다. 결선 3후보는 final, 2후보는 duel. 매 회차 별도 경로 사용. owner-only.json은 총괄만 보관한다. 배정표·정답·원자료는 공개 금지.
 4. 각 담당자에게 해당 역할 양식만 전달한다. user는 firstImpression에 순위 ID 배열, vote에 좌우 ID 또는 tie, purchase에 ID 또는 none을 기입한다. tasks는 성공 여부(boolean), 초, 오클릭 수를 기록한다. tech와 visual은 서로 다른 reviewer 이름과 점수·근거를 기입한다. 독립성은 총괄이 별도 확인한다.
-5. 평가 확정 후 `node tools/orbit.mjs grade <같은폴더>` 실행. blind-results.json에서 core=false 후보는 총점과 무관하게 제외한다. 도구는 자동 채택하지 않는다. 시간·비용·선호와 반복 검증은 docs/FINALS.md를 따른다.
+5. 평가 확정 후 `node tools/orbit.mjs grade <같은폴더>` 실행. blind-results.json에서 core=false 후보는 최신 기준에 따라 수정·재검수한다. 도구는 자동 채택하지 않는다. 시간·비용·선호와 반복 검증은 docs/FINALS.md를 따른다.
 
 ## 이전 진행 이력
 

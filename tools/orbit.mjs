@@ -38,6 +38,7 @@ export function prepare(mode){
    for(let i=0;i<n;i++)sheet.tasks.push({device,task:tasks[t],id:order[(i+t+d)%n],success:null,seconds:null,misclicks:null})
   sheets[page]={user:sheet}
   for(const role of ['visual','tech'])sheets[page][role]={reviewer:'',scores:shuffle(ids).flatMap(id=>rubric.filter(x=>x.role===role).map(({name,max})=>({id,name,max,score:null,evidence:''})))}
+  sheets[page].tech.checks=ids.map(id=>({id,passed:null,evidence:''}))
  }
  return {key:Object.fromEntries(ids.map((id,i)=>[id,arms[i]])),sheets}
 }
@@ -52,7 +53,7 @@ export function grade(plan,{tech,visual,user}){
  assert([...ids,'none'].includes(purchase),'purchase incomplete')
  assert.equal(pairs.length,plan.user.pairs.length)
  assert.equal(tasks.length,plan.user.tasks.length)
- const result=Object.fromEntries(ids.map(id=>[id,{points:0,votes:0,core:true,seconds:0,misclicks:0}]))
+ const result=Object.fromEntries(ids.map(id=>[id,{design:0,technical:0,points:0,votes:0,core:true,seconds:0,misclicks:0}]))
  pairs.forEach(({left,right,vote},i)=>{
   assert.deepEqual({left,right,vote:null},plan.user.pairs[i])
   assert([left,right,'tie'].includes(vote),'vote incomplete')
@@ -68,9 +69,18 @@ export function grade(plan,{tech,visual,user}){
   form.scores.forEach(({score,evidence,...item},i)=>{
    assert.deepEqual({...item,score:null,evidence:''},plan[role].scores[i])
    assert(Number.isFinite(score)&&score>=0&&score<=item.max&&nonempty(evidence),'missing evidence or invalid score')
+   result[item.id][role==='visual'?'design':'technical']+=score
    result[item.id].points+=score
   })
  }
+ assert.equal(tech.checks.length,ids.length)
+ tech.checks.forEach(({id,passed,evidence},i)=>{
+  assert.equal(id,plan.tech.checks[i].id)
+  assert(typeof passed==='boolean' && nonempty(evidence),'technical check required')
+  const r=result[id]
+  r.technicalPass=passed
+  r.next=passed && r.core?'REVIEW':'FIX_AND_RETEST'
+ })
  return {result,firstImpression,purchase}
 }
 const read=p=>JSON.parse(readFileSync(p,'utf8').replace(/^\uFEFF/,''))
@@ -98,6 +108,6 @@ if(process.argv[1]&&resolve(process.argv[1])===file){
    report[page]=grade(forms,filled)
   }
   save(join(dir,'blind-results.json'),report)
-  console.log('Blind results saved. Check exclusions before unblinding.')
+  console.log('Blind results saved. Preserve design scores. Review repair flags before unblinding.')
  }
 }

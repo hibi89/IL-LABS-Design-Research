@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORBIT · 방향 선택</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f3f3ef;color:#19262c;font:15px/1.6 "Malgun Gothic",sans-serif;max-width:1440px;padding:4vw}h1{font-size:clamp(26px,3vw,48px);letter-spacing:-.055em;margin:.25em 0}small,header,em{font: bold 12px/1.6 Consolas,monospace;letter-spacing:.1em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;margin:32px 0}article{min-width:0}main{background:white;border-radius:16px;box-shadow:0 5px 24px #15222c10;overflow:hidden;font-size:13px}header,nav,aside,footer{display:flex;align-items:center;justify-content:space-between}header{background:#112a44;color:white;padding:16px 20px}b{letter-spacing:-.03em}main>div{padding:20px}h2{letter-spacing:-.04em;margin:0 0 12px}aside{background:#fff0ea;color:#a9371b;border-left:3px solid;padding:12px;margin:14px 0}nav{gap:6px}nav span{flex:1;border:1px solid #80808044;padding:10px;border-radius:8px}strong{display:block;font:600 23px/1.5 Arial}svg{width:100%;height:95px;color:#1765bf}footer{padding:10px 0;border-top:1px solid #80808044}article>p{min-height:48px}article:nth-child(2) main{background:radial-gradient(ellipse at 60% 40%,#1b324a,#101323 80%);color:#edf7ff}article:nth-child(2) header{background:#ffffff09;color:#74ffdc}article:nth-child(2) aside{background:#fa8c6817;color:#ffad89}article:nth-child(2) svg{color:#5bffdb;filter:drop-shadow(0 0 5px #30b5dd)}article:nth-child(2) nav span{border-radius:24px;background:#ffffff08;text-align:center}article:last-child main{background:#fffdf7;color:#293c32;border-radius:2px}article:last-child header{background:#fffdf7;color:#375444;border-bottom:1px solid #b2bfb1}article:last-child aside{background:none;color:#a45035;border:1px solid}article:last-child nav span{border:0;padding:4px}article:last-child strong{font:normal 29px Georgia}article:last-child svg{color:#637e55}button{width:100%;padding:13px;border-radius:8px;border:1px solid #142e39;background:none;color:#142e39;cursor:pointer;font-weight:bold}button[aria-pressed=true]{background:#142e39;color:white}details{padding:15px 0;border-top:1px solid #bbb}summary{cursor:pointer}output{display:block;margin-bottom:20px;font-weight:bold}
+</style>
+<small>IL LABS　/　ORBIT　　P4 · CONCEPT REVIEW</small>
+<h1>근무 교대 직후, 무엇부터 보일까?</h1>
+같은 상태를 세 가지 방향으로 표현한 자체 제작 참고 시안입니다. 추세선은 구성을 보여주는 예시입니다.
+<section></section><output aria-live="polite">선택은 이 화면에서만 표시됩니다. 채팅에 번호를 알려주세요.</output>
+<details><summary>선택 후 기획 평가와 추천 근거 보기</summary>
+<p>목적 25 · 사용자 20 · 경쟁력 20 · 상업성 15 · 확장 10 · 관리 10 순으로 예상한 점수입니다. 독립 검수나 사용자 평가 결과는 아직 없습니다.</p>
+<p>01　24 + 19 + 16 + 13 + 9 + 9 = 90　장애와 승인 구분이 분명해 기본 방향으로 추천합니다. 일반적인 관제 화면과 비슷해 보일 수 있습니다.</p>
+<p>02　21 + 16 + 19 + 14 + 8 + 7 = 85　흐름 추적에 강한 대비를 활용할 수 있습니다. 경고와 장식의 색 경쟁을 줄여야 합니다.</p>
+<p>03　20 + 17 + 17 + 14 + 8 + 9 = 85　비용과 보고서에 어울립니다. 좁은 화면에서는 조치가 뒤로 밀릴 수 있습니다.</p></details>
+<script>
+for(const [i,name] of ['업무 중심','실시간 흐름 중심','절제된 보고서'].entries()){
+const a=document.createElement('article')
+const line=['0,72 24,61 48,65 72,41 96,58 120,38 144,47 168,29 192,35 216,20 240,39 264,24 288,32 320,9','0,55 42,55 42,35 95,35 95,66 150,66 150,37 210,37 210,15 275,15 275,33 320,33'][i]||''
+a.innerHTML=`<h2>0${i+1}　${name}</h2><main><header>◉ ORBIT <em>10:00 KST</em></header><div>
+${i===0?'<aside><b>장애 1건　·　확인 필요</b>원인 보기 →</aside>':''}
+<nav><span>오늘 처리<strong>12,847</strong></span><span>성공률<strong>98.7%</strong></span><span>승인 대기<strong>7건</strong></span></nav>
+${i===1?'<aside><b>● 장애 감지</b>흐름 추적 →</aside>':''}
+<br><b>처리량 추이</b>
+<svg viewBox="0 0 320 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15H320M0 45H320M0 75H320" stroke="currentColor" opacity=".17"/>${line?'<polyline fill="none" stroke="currentColor" stroke-width="2.5" points="'+line+'"/>':[22,30,42,26,50,37,60,41,65,47,55,76,62,70,80,66].map((h,j)=>'<rect x="'+j*20+'" y="'+(86-h)+'" width="13" height="'+h+'" fill="currentColor"/>').join('')}</svg>
+${i===2?'<aside><b>확인할 장애 1건</b>살펴보기 →</aside>':''}
+<footer>이번 달 비용<b>$4,286.52 / $6,000</b></footer><footer>에이전트 12개<b>정상 8　대기 2　장애 1　중지 1</b></footer></div></main>
+<p>${['경고를 가장 위에 고정하고 표와 숫자를 촘촘히 정렬합니다.','단계 사이의 연결과 현재 위치를 빛과 색으로 강조합니다.','숫자와 여백을 크게 쓰고 장식과 경계선을 줄입니다.'][i]}</p><button aria-pressed="false">0${i+1} 선택</button>`
+document.querySelector('section').append(a)
+a.querySelector('button').onclick=e=>{document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));document.querySelector('output').textContent='선호 방향 0'+(i+1)+' · '+name+' — 채팅에 번호를 알려주세요.'}
+}
+</script></html>

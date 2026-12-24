@@ -7,6 +7,7 @@ function fill(plan){
   f[role].reviewer=role
   for(const r of f[role].scores){r.score=r.max;r.evidence='fixture'}
  }
+ for(const c of f.tech.checks)Object.assign(c,{passed:true,evidence:'fixture'})
  f.user.firstImpression=[...f.user.presentation].reverse()
  for(const p of f.user.pairs)p.vote='tie'
  f.user.purchase='none'
@@ -42,8 +43,63 @@ for(const [name,alter] of Object.entries({
  evidence:f=>f.tech.scores[0].evidence=' ',
  omitted:f=>f.user.tasks.pop()
 }))test(name,()=>{const f=fill(s);alter(f);assert.throws(()=>grade(s,f))})
-test('core failure excludes even perfect scores',()=>{
+test('core failure preserves design and requests retest',()=>{
  const f=fill(s),t=f.user.tasks[0];t.success=false
  const r=grade(s,f).result[t.id]
- assert.equal(r.points,200);assert.equal(r.core,false)
+ assert.equal(r.points,200);assert.equal(r.core,false);assert.equal(r.design,160);assert.equal(r.next,'FIX_AND_RETEST')
+})
+test('technical finding leaves design intact',()=>{
+ const f=fill(s),c=f.tech.checks[0]
+ c.passed=false
+ const r=grade(s,f).result[c.id]
+ assert.equal(r.next,'FIX_AND_RETEST')
+ assert.equal(r.design,160)
+ assert.equal(r.technical,40)
+ c.passed=null
+ assert.throws(()=>grade(s,f))
+})
+test('separate retest preserves original findings',()=>{
+ const f=fill(s),c=f.tech.checks[0]
+ c.passed=false
+ const before=grade(s,f)
+ c.passed=true
+ assert.equal(grade(s,f).result[c.id].next,'REVIEW')
+ assert.equal(before.result[c.id].next,'FIX_AND_RETEST')
+})
+import {assess} from './concept.mjs'
+import concept from '../records/orbit-01/concept.json' with {type:'json'}
+test('owner choice never inferred, disagreement is explicit',()=>{
+ const a=structuredClone(concept)
+ Object.assign(a,{preference:null,decision:null,observations:[],reason:''})
+ assert.equal(assess(a).status,'WAIT_OWNER')
+ a.preference='02'
+ assert.equal(assess(a).status,'COMPARE_TRADEOFFS')
+ a.decision='02'
+ assert.throws(()=>assess(a))
+ a.reason='fixture'
+ assert.equal(assess(a).status,'LOCKED')
+ a.observations.push({scene:'P01',consistent:true,taskFit:false,evidence:'fixture'})
+ assert.equal(assess(a).followUp,'REVIEW_SCENE')
+ a.options[0].scores[0]=26
+ assert.throws(()=>assess(a))
+})
+import {variant} from './variants.mjs'
+test('five alternative task sets keep totals, graph, and unique answers',()=>{
+ const sets=Array.from({length:5},(_,i)=>{
+  const state=variant(i)
+  const max=(items,k)=>items.reduce((a,b)=>a[k]>b[k]?a:b)
+  return {state,key:{incident:state.run.agentId,cost:max(state.agents,"cents").id,bottleneck:max(state.run.steps.filter(s=>s.status==="done"),"ms").id}}
+ })
+ for(const task of Object.keys(sets[0].key))assert.equal(new Set(sets.map(x=>x.key[task])).size,5)
+ for(const {state:{agents,run,requests},key} of sets){
+  assert.equal(agents.reduce((n,x)=>n+x.cents,0),428652)
+  assert.deepEqual(agents.filter(a=>a.status==='error').map(a=>a.id),[run.agentId])
+  assert.equal(run.agentId,key.incident)
+  assert.equal(requests.filter(x=>x.status==='pending').length,7)
+  assert.deepEqual(run.steps.map(x=>x.parents),sets[0].state.run.steps.map(x=>x.parents))
+  for(const [items,k,answer] of [[agents,'cents',key.cost],[run.steps.filter(x=>x.status==='done'),'ms',key.bottleneck]]){
+   const high=Math.max(...items.map(x=>x[k]))
+   assert.deepEqual(items.filter(x=>x[k]===high).map(x=>x.id),[answer])
+  }
+ }
 })

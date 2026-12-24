@@ -1,5 +1,9 @@
 # ORBIT 진행 상태
 
+2026-12-24 KST · 5e443ee64f6d70ab3cc1c21a0d173be6b7c130f4 기준 [Windows 검증 및 최신 판정](records/orbit-01/windows.md). 장면 기준 대조, 정적 Edge PC·모바일 검증, 자체 검사 6+16 통과. 디자인 160과 기술 40 분리, 기술 결함은 보존·수정·재검수. P2 부분 확인. P3 설치 승인 대기 후 프로젝트 잠금·Vite·Edge 재검증. P4 [방향 3종](records/orbit-01/concepts.html)·예산·도구 미확정. P5 0/5, 독립 검수 NOT_RUN. 아래는 이전 기록이다.
+
+## 이전 인계
+
 2026-12-24 KST · 기준 b15f50516a53fa7facd0688028719119e663cbe0 · 사용자 요청으로 기반만 저장한다. 이후 실행은 Windows 로컬 Codex 전담. Linux Node 24.24.0에서 소스 8개 대조, 정적 빌드, 기존 테스트 6/6 및 채점 도구 테스트 12/12 PASS(자체 검사). 환경 점검은 HOLD(종료 2). Windows·Vite·브라우저 검증 미완료. 시안 0/5, 실평가 NOT_RUN. 예산·참고 시안·도구 구성 미확정.
 
 2026-12-24 KST · 기준 b58f27e6b04315cee36f67e46f2722b83f9395f5 · [예선·결선 설계](docs/FINALS.md) 및 [결선 기록 양식](templates/finals.csv) 추가. 결선 NOT_RUN, 표준 미채택. [시작 문서](START_HERE.md)에서 아래 P3 잔여 검증부터 재개한다. P04·P06은 결선, P02·P07은 선정 후 재현용이다.

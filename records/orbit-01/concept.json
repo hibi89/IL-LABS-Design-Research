@@ -1,0 +1,11 @@
+{
+  "options": [
+    {"id":"01","scores":[24,19,16,13,9,9],"rationale":"경고와 승인 구분이 빠르나 시각적 차별성 보강 필요"},
+    {"id":"02","scores":[21,16,19,14,8,7],"rationale":"흐름 추적에 유리하나 경고와 강조색 경쟁 가능"},
+    {"id":"03","scores":[20,17,17,14,8,9],"rationale":"비용 보고 가독성에 유리하나 작은 화면에서 조치가 밀릴 위험"}
+  ],
+  "preference":null,
+  "decision":null,
+  "reason":"",
+  "observations":[]
+}
