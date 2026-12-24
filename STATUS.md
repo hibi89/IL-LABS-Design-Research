@@ -1,5 +1,7 @@
 # ORBIT 진행 상태
 
+2026-12-24 KST · 기준 b58f27e6b04315cee36f67e46f2722b83f9395f5 · [예선·결선 설계](docs/FINALS.md) 및 [결선 기록 양식](templates/finals.csv) 추가. 결선 NOT_RUN, 표준 미채택. [시작 문서](START_HERE.md)에서 아래 P3 잔여 검증부터 재개한다. P04·P06은 결선, P02·P07은 선정 후 재현용이다.
+
 2026-12-24 KST · 기준 40b6610a93f1c115de84303bc5b9d975a455e6ec → 공통 시작본 2b5edaec98ec0768c7c0e68733d37aa8ae3d5be7. [실행 기록](records/orbit-01/baseline.md). P1 원격 기준 동일, Windows 로컬판 미확인. P2 5종 격리 미검증, 축소 없음. P3 정적 빌드·소스 대조·6/6 자체 검사 원격 재현 PASS. 정답표는 Git 밖에만 둔다. 다음은 프로젝트 한정 의존성 승인 및 접근 가능한 환경에서 잠금·Vite 빌드·브라우저 확인이다. P4 전 보류. 제작 0/5, 독립 검수 NOT_RUN, 점수 UNASSESSED, 모델 MODEL_UNVERIFIED.
 
 ## 이전 기록
