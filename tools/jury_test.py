@@ -3,6 +3,7 @@ import json, tempfile, threading, subprocess, base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from jury import serve
+from seal import seal
 
 def exercise(browser,mode):
     with tempfile.TemporaryDirectory() as tmp:
@@ -61,6 +62,26 @@ def exercise(browser,mode):
             p.reload()
             p.locator("h1").filter(has_text="확정했습니다").wait_for()
             assert json.loads((private/(page+".locked.json")).read_text(encoding="utf-8"))["purchase"]=="none"
+            if mode=="heat":
+                def run_grade():
+                    return subprocess.run(["node",str(Path(__file__).with_name("orbit.mjs")),"grade",str(private)],capture_output=True)
+                assert run_grade().returncode!=0
+                for role in ("tech","visual"):
+                    ballot=plan["sheets"][page][role]
+                    ballot["reviewer"]=role+"-fixture"
+                    for row in ballot["scores"]:row.update(score=row["max"],evidence="fixture")
+                    for row in ballot.get("checks",[]):row.update(passed=True,evidence="fixture")
+                    submission=private/(role+".json")
+                    submission.write_text(json.dumps(ballot))
+                    seal(private,submission,page,role)
+                target=private/(page+"-tech.json")
+                data=target.read_bytes()
+                target.write_bytes(data+b" ")
+                assert run_grade().returncode!=0
+                target.write_bytes(data)
+                assert run_grade().returncode==0
+                subprocess.run(["node",str(Path(__file__).with_name("summary.mjs")),str(private)],check=True)
+                assert len(json.loads((private/"summary.json").read_text()) [page]["designOrder"])==5
             print(mode,len(base["pairs"]),len(base["tasks"]),"saved, resumed and locked")
         finally:
             p.close()

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {grade} from './orbit.mjs'
+import {grade,verifyLocks} from './orbit.mjs'
 
 const median=values=>{
  const a=[...values].sort((x,y)=>x-y), n=a.length
@@ -37,6 +37,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const {sheets}=read('owner-only')
  const saved=read('blind-results'),report={}
  for(const [page,sheet] of Object.entries(sheets)){
+  verifyLocks(dir,page)
   const forms=Object.fromEntries(['tech','visual','user'].map(role=>[role,read(page+'-'+role)]))
   assert.deepEqual(forms.user,read(page+'.locked'))
   assert.deepEqual(grade(sheet,forms),saved[page])

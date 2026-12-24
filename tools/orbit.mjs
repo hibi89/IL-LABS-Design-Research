@@ -1,4 +1,4 @@
-import {randomInt,randomBytes} from 'node:crypto'
+import {randomInt,randomBytes,createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync,existsSync,realpathSync} from 'node:fs'
 import {dirname,resolve,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -18,6 +18,16 @@ const shuffle=xs=>{
  return a
 }
 const modes={heat:['A','B','C','D','E'],final:['ORIGINAL','CHAMPION','FUSION'],duel:['ORIGINAL','CHAMPION']}
+export function verifyLocks(dir,page){
+ const stem=join(dir,page)
+ const user=read(stem+'-user.json')
+ assert.deepEqual(read(stem+'.locked.json'),user,'user ballot does not match final selection')
+ for(const role of ['tech','visual']){
+  const file=stem+'-'+role
+  const actual=createHash('sha256').update(readFileSync(file+'.json')).digest('hex')
+  assert.equal(readFileSync(file+'.seal','utf8').trim(),actual,'reviewer file changed after freeze')
+ }
+}
 export function prepare(mode){
  assert(Object.hasOwn(modes,mode))
  const arms=shuffle(modes[mode]),n=arms.length
@@ -104,6 +114,7 @@ if(process.argv[1]&&resolve(process.argv[1])===file){
   const {sheets}=read(join(dir,'owner-only.json'))
   const report={}
   for(const [page,forms] of Object.entries(sheets)){
+   verifyLocks(dir,page)
    const filled=Object.fromEntries(Object.keys(forms).map(role=>[role,read(join(dir,page+'-'+role+'.json'))]))
    report[page]=grade(forms,filled)
   }
