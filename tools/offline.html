@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __HASHES__; style-src 'unsafe-inline'; frame-src 'self' about:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ORBIT · 오프라인 시연</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#152339;font:14px/1.5 "Malgun Gothic",sans-serif;display:flex;flex-direction:column;height:100dvh}
+header,nav{display:flex;align-items:center;gap:4px}header{padding:6px 14px;color:#ecf5ff;background:#0b1421;justify-content:space-between;border-bottom:1px solid #284055}
+b{font:700 13px Consolas,monospace;letter-spacing:.07em}b i{color:#70e5cc;font-style:normal}nav{overflow:auto;scrollbar-width:thin}
+button{background:transparent;color:inherit;border:none;font:inherit;font-size:13px;cursor:pointer;border-radius:6px;padding:7px 12px;white-space:nowrap}button:hover{background:#243950}button:focus-visible{outline:2px solid #5be4d5;outline-offset:-2px}button[aria-current=page]{background:#234565;color:white;font-weight:700}main{flex:1;min-height:0}iframe{border:0;width:100%;height:100%;display:block}iframe[hidden]{display:none}
+dialog{width:min(470px,94%);border:none;border-radius:16px;padding:26px;line-height:1.8;color:#162539}dialog::backdrop{background:#08182eb0}h2{margin:0}dialog button{background:#153d65;color:white;margin-right:10px}
+@media(max-width:980px){header{flex-wrap:wrap;padding:5px 8px}nav{order:3;width:100%}button{padding:6px 9px}}
+</style></head>
+<body><header><b>IL LABS　<i>● DEMO</i></b><nav aria-label="시연 화면"></nav><button id="how">시연 안내</button></header>
+<main></main>
+<dialog><h2>ORBIT 시연 안내</h2>
+<p>여러 AI 에이전트의 상태와 비용을 한곳에서 살펴보고 사람이 언제 개입해야 하는지 확인합니다.</p>
+<ol><li>관제에서 장애를 찾고 작업 흐름에서 영향을 확인합니다.</li><li>비용 분석에서 에이전트와 실행별 금액을 대조합니다.</li><li>복구에서 지급 여부를 확인하고 재개를 요청합니다. 역할을 바꿔 승인한 뒤 운영자로 돌아와 결과를 검증합니다.</li></ol>
+<p>모든 데이터와 결정은 모의입니다. 상단에서 이동하는 실험 모듈별 상태는 독립적이며 실제 지급이나 재실행은 발생하지 않습니다. 새로고침하면 초기화됩니다.</p>
+<button id="close">돌아가기</button><button id="reset">전체 초기화</button></dialog>
+<script>
+const data=__DATA__
+const pages=[['통합 관제',0,'/overview'],['에이전트',2,'/agents'],['작업 흐름',0,'/runs/R-204'],['비용 분석',1,'/costs'],['승인 센터',0,'/approvals'],['장애 복구',1,'/incidents/INC-24'],['설정·감사',2,'/settings']].filter(x=>x[1]<data.length)
+let active=-1,theme='light'
+const $=s=>document.querySelector(s),frames=[],tabs=[]
+function mark(n,path){
+ if(n!==active)return
+ const idx=pages.findIndex(x=>x[1]===n&&x[2]===path)
+ if(idx<0)return
+ tabs.forEach((el,i)=>{if(i===idx)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
+ document.title=pages[idx][0]+' · ORBIT'
+}
+function openPage(index){
+ const [title,n,path]=pages[index]
+ const prior=frames[active]?.contentWindow?.orbit
+ if(prior)theme=prior.read().theme
+ active=n
+ frames.forEach((f,i)=>{f.hidden=i!==n})
+ const ready=frame=>{
+  const w=frame.contentWindow
+  if(!w.orbit||active!==n)return
+  if(w.orbit.read().route!==path)w.orbit.navigate(path)
+  if(w.orbit.read().theme!==theme)w.orbit.toggle()
+  mark(n,path)
+ }
+ if(!frames[n]){
+  const f=document.createElement('iframe')
+  f.title=['통합 관제 및 승인','비용 분석 및 장애 복구','에이전트와 설정'][n]
+  f.addEventListener('load',()=>{
+   f.contentWindow.addEventListener('orbit-change',e=>mark(n,e.detail.route))
+   ready(f)
+  })
+  f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(data[n]),s=>s.charCodeAt(0)))
+  frames[n]=f
+  $('main').append(f)
+ }else ready(frames[n])
+ mark(n,path)
+}
+pages.forEach(([title],i)=>{
+ const button=document.createElement('button')
+ button.textContent=title;button.onclick=()=>openPage(i)
+ tabs.push(button);$('nav').append(button)
+})
+$('#how').onclick=()=>$('dialog').showModal()
+$('#close').onclick=()=>$('dialog').close()
+$('#reset').onclick=()=>{if(confirm('모든 모의 작업과 설정을 초기화할까요?'))location.reload()}
+openPage(0)
+</script></body></html>
