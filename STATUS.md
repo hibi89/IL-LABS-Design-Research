@@ -1,3 +1,9 @@
+# ORBIT 진행 상태
+
+2026-12-24 KST · 기준 40b6610a93f1c115de84303bc5b9d975a455e6ec → 공통 시작본 2b5edaec98ec0768c7c0e68733d37aa8ae3d5be7. [실행 기록](records/orbit-01/baseline.md). P1 원격 기준 동일, Windows 로컬판 미확인. P2 5종 격리 미검증, 축소 없음. P3 정적 빌드·소스 대조·6/6 자체 검사 원격 재현 PASS. 정답표는 Git 밖에만 둔다. 다음은 프로젝트 한정 의존성 승인 및 접근 가능한 환경에서 잠금·Vite 빌드·브라우저 확인이다. P4 전 보류. 제작 0/5, 독립 검수 NOT_RUN, 점수 UNASSESSED, 모델 MODEL_UNVERIFIED.
+
+## 이전 기록
+
 # ORBIT 연구 상태 · 2026-12-24 KST
 기준 main 5b819b63aaeb89a42514f3a6e3f48b1d1404a348 · research/orbit-v1 · orbit-01
 - P0 [범위 검산](records/orbit-01/scope.md) 완료. 시간 및 수정 예산 미결.

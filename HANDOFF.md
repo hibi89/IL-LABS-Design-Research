@@ -1,3 +1,11 @@
+# ORBIT 재개 지점
+
+2026-12-24 KST · 기준 40b6610a93f1c115de84303bc5b9d975a455e6ec → 공통 시작본 2b5edaec98ec0768c7c0e68733d37aa8ae3d5be7. [실행 기록](records/orbit-01/baseline.md). P1 원격 기준 동일, Windows 로컬판 미확인. P2 5종 격리 미검증, 축소 없음. P3 정적 빌드·소스 대조·6/6 자체 검사 원격 재현 PASS. 정답표는 Git 밖에만 둔다. 다음은 프로젝트 한정 의존성 승인 및 접근 가능한 환경에서 잠금·Vite 빌드·브라우저 확인이다. P4 전 보류. 제작 0/5, 독립 검수 NOT_RUN, 점수 UNASSESSED, 모델 MODEL_UNVERIFIED.
+
+기존 제작본으로 오인하지 않도록 starter만 분리해 검산한다. 실제 제작 시점까지 다른 조건과 연구 이력을 전달하지 않는다. P3 준비 요청은 실행했으므로 중복 전달하지 않는다.
+
+## 이전 기록
+
 # ORBIT 전담 인계 · 2026-12-24 KST
 
 기준 c044a7dffd991da685bcc9e48db30a8f18a65218 · research/orbit-v1 · GitHub 공개 상태 확인. 사용자 결정으로 Codex 총괄이 전 단계와 기록을 관리한다. 이전 역할 분담과 비공개 전제는 종료했다. [시작 지시](START_HERE.md)와 [검수 분리](docs/CODEX.md)를 적용한다.
