@@ -40,6 +40,7 @@ def copy_build(source,dest):
         else:shutil.copyfile(p,to)
 
 SCENES={'P01-P03-P05':[('/overview','P01'),('/runs/R-204','P03'),('/approvals','P05')],
+        'P02':[('/agents','P02')],'P07':[('/settings','P07')],
         'P04':[('/costs','P04')],'P06':[('/incidents/INC-24','P06')]}
 def capture(source,dest,page='P01-P03-P05'):
     routes=SCENES[page]

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT · 최종 후보 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f6;color:#142333;font:15px/1.55 "Malgun Gothic",sans-serif}
+header,nav,footer,.line,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:17px 3vw;background:#111f2e;color:#f3f5fa}
+header b{font:700 16px Consolas,monospace;letter-spacing:.14em}
+header span{font-size:13px;color:#bccbdb}
+main{width:95%;max-width:2200px;margin:auto}h1{font-size:clamp(21px,2vw,34px);letter-spacing:-.055em;margin:.75em 0 .15em}
+p{margin:.35em 0;color:#526478}nav{justify-content:space-between;margin:19px 0}
+.group{display:flex;align-items:center;background:#e3e8ee;padding:4px;gap:3px;border-radius:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;cursor:pointer;background:transparent;border:0;color:#415065;padding:8px 15px;border-radius:9px}
+button[aria-pressed=true]{background:#fff;color:#0b305e;box-shadow:0 1px 4px #102a4522}
+button:focus-visible{outline:3px solid #2874e5;outline-offset:2px}button:hover{background:#fff}
+section{align-items:flex-start;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+article{min-width:0}article .line{justify-content:space-between;margin-bottom:8px}
+.line b{font-size:16px}.line button{font-size:13px; padding:5px 8px}
+.shot{display:block;padding:0;border-radius:9px;overflow:hidden;border:1px solid #cdd4dd;width:100%;background:#fff;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+body.mobile .shot{max-width:390px;margin:auto}
+footer{margin:18px 0 28px;color:#50647b;justify-content:space-between;font-size:13px}
+dialog{max-width:99vw;width:100%;max-height:98vh;padding:0;border:0;border-radius:10px;background:#f4f5f6}
+dialog::backdrop{background:#0a1425e5}dialog .line{position:sticky;top:0;background:#f4f5f6;padding:9px 2%;justify-content:center}
+dialog img{max-width:1440px;margin:auto}body.mobile dialog img{max-width:390px}
+.close{background:#173654;color:white}.close:hover{background:#254c7c}
+@media(max-width:1000px){section{grid-template-columns:1fr}button{font-size:14px;padding:8px 12px}nav{margin:12px 0}header span{display:none}article{margin-bottom:14px}}
+</style>
+<header><b>◉ ORBIT　 /　 IL LABS</b><span>최종 디자인 비교　 ·　 실제 화면 캡처</span></header>
+<main>
+<h1>어느 쪽이 더 마음에 들어?</h1>
+<p>화면을 누르면 크게 볼 수 있어. 고치고 싶은 곳이 있으면 시안 번호와 함께 알려줘.</p>
+<nav><div class="group" id="pages"></div><div class="line"><div class="group" id="size"></div><div class="group" id="theme"></div></div></nav>
+<section></section>
+<footer><span>같은 업무와 데이터를 사용한 화면입니다. 순서는 점수와 관계없습니다.</span><span>확대 상태에서 ← → 키로 시안 전환</span></footer>
+</main>
+<dialog aria-label="확대 보기"><div class="line" id="controls"></div><img alt="선택한 화면"></dialog>
+<script>
+const frames=__FRAMES__
+const $=x=>document.querySelector(x),labels={P04:'비용 분석',P06:'장애와 복구'}
+let page='P04',width=1440,theme='light',index=0
+const dialog=$('dialog'),name=i=>'시안 '+(i+1)
+function btn(text,fn,active){
+ const b=document.createElement('button')
+ b.textContent=text;b.onclick=fn
+ if(active!==undefined)b.setAttribute('aria-pressed',String(active))
+ return b
+}
+function source(i){return frames[i][width+'-'+theme+'-'+page]}
+function display(i){
+ index=(i+frames.length)%frames.length
+ const close=btn('닫기 ×',()=>dialog.close());close.className='close'
+ const buttons=frames.map((_,j)=>btn(name(j),()=>{display(j);$('#controls button[aria-pressed=true]').focus()},j===index))
+ $('#controls').replaceChildren(...buttons,close)
+ $('dialog img').src=source(index)
+ $('dialog img').alt=name(index)+' '+labels[page]
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+dialog.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();display(index+(e.key==='ArrowRight'?1:-1))
+  $('#controls button[aria-pressed=true]').focus()
+ }
+}
+function draw(){
+ document.body.classList.toggle('mobile',width===390)
+ function group(selector,values,selected,set){
+  $(selector).replaceChildren(...values.map(([v,t])=>btn(t,()=>{set(v);draw();$(selector+' [aria-pressed=true]').focus({preventScroll:true})},selected===v)))
+ }
+ group('#pages',Object.entries(labels),page,v=>page=v)
+ group('#size',[[1440,'PC'],[390,'모바일']],width,v=>width=v)
+ group('#theme',[['light','밝게'],['dark','어둡게']],theme,v=>theme=v)
+ const grid=$('section');grid.style.setProperty('--n',frames.length)
+ grid.replaceChildren(...frames.map((_,i)=>{
+  const el=document.createElement('article'),top=document.createElement('div'),label=document.createElement('b')
+  top.className='line';label.textContent=name(i)
+  top.append(label,btn('확대 ↗',()=>display(i)))
+  const shot=btn('',()=>display(i)),img=new Image()
+  shot.className='shot';img.alt=name(i)+' '+labels[page]+' 확대';img.src=source(i);shot.append(img)
+  el.append(top,shot);return el
+ }))
+}
+draw()
+</script></html>
