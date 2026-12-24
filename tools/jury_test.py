@@ -1,0 +1,63 @@
+"""Exercise synthetic ballots in ephemeral directories only."""
+import json, tempfile, threading, subprocess, base64
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from jury import serve
+
+def exercise(browser,mode):
+    with tempfile.TemporaryDirectory() as tmp:
+        private=Path(tmp)/"fixture"
+        media=Path(tmp)/"media"
+        subprocess.run(["node",str(Path(__file__).with_name("orbit.mjs")),"init",str(private),mode],check=True)
+        plan=json.loads((private/"owner-only.json").read_text())
+        page=next(iter(plan["sheets"]))
+        base=plan["sheets"][page]["user"]
+        prompts={x["task"]:"가상 문항" for x in base["tasks"]}
+        (private/(page+".prompts.json")).write_text(json.dumps(prompts))
+        for i in base["presentation"]:
+            d=media/i
+            (d/"app").mkdir(parents=True)
+            (d/"app"/"index.html").write_text("<title>Fixture</title>ready")
+            (d/"cover.png").write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+        srv=serve(private,media,page,0)
+        threading.Thread(target=srv.serve_forever,daemon=True).start()
+        p=browser.new_page()
+        p.set_default_timeout(3000)
+        p.on("pageerror",lambda e:print(e))
+        p.on("dialog",lambda d:d.accept())
+        def choose(selector):
+            with p.expect_response(lambda r:r.request.method=="POST") as response:
+                p.locator(selector).first.click()
+            assert response.value.status==200
+            p.wait_for_function("!busy")
+        try:
+            url="http://127.0.0.1:%d/"%srv.server_port
+            p.goto(url)
+            assert p.request.get(url+"owner-only.json").status==404
+            assert p.request.post(url+"lock",data={}).status==403
+            for n in range(len(base["presentation"])):
+                choose("article:not(.selected) .primary")
+                if n==0:
+                    p.reload()
+                    p.locator("article.selected").wait_for()
+            for _ in base["pairs"]:choose("footer button")
+            for _ in base["tasks"]:
+                p.locator(".actions button").first.click()
+                p.get_by_text("시간 멈추기").click()
+                p.locator("input").fill("0")
+                choose(".actions .primary")
+            choose("footer button")
+            choose("footer .primary")
+            p.reload()
+            p.locator("h1").filter(has_text="확정했습니다").wait_for()
+            assert json.loads((private/(page+".locked.json")).read_text(encoding="utf-8"))["purchase"]=="none"
+            print(mode,len(base["pairs"]),len(base["tasks"]),"saved, resumed and locked")
+        finally:
+            p.close()
+            srv.shutdown()
+            srv.server_close()
+if __name__=="__main__":
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(channel="msedge")
+        for m in ("duel","final","heat"):exercise(b,m)
+        b.close()
